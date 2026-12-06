@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="admin-container">
+  <h1>👩‍🏫 Admin Panel</h1>
+
+  {% if need_login %}
+  <!-- TEACHER LOGIN -->
+  <div class="admin-card">
+    <h3>Teacher Login</h3>
+    {% if error %}<p style="color:red; font-weight:bold;">{{ error }}</p>{% endif %}
+    <form method="POST" class="login-form">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter admin123" required>
+      <button type="submit" class="btn btn-primary btn-full">Login</button>
+    </form>
+    <a href="/" style="display:block; text-align:center; margin-top:15px;">← Back to Student Login</a>
+  </div>
+
+  {% else %}
+  <!-- TIMER SET - TEACHER KHUD TIME SET KAREGA -->
+  <div class="admin-card" style="background:#e8eafc; border: 2px solid #667eea;">
+    <h3>⏰ Set Quiz Timer</h3>
+    <p>Current Time: <b>{{ quiz_time }} Minutes</b></p>
+    <form action="/admin/set_time" method="POST" style="display:flex; gap:10px;">
+      <select name="minutes" style="flex:1; padding:12px; border-radius:10px; border:2px solid #dfe4ea;">
+        <option value="1">1 Minute</option>
+        <option value="2">2 Minutes</option>
+        <option value="5" selected>5 Minutes</option>
+        <option value="10">10 Minutes</option>
+        <option value="15">15 Minutes</option>
+        <option value="30">30 Minutes</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Set Time</button>
+    </form>
+  </div>
+
+  <!-- ADD QUESTION -->
+  <div class="admin-card">
+    <h3>➕ Add New Question</h3>
+    <form action="/admin/add" method="POST" class="admin-form">
+      <input type="text" name="q" placeholder="Enter Question" required>
+      <input type="text" name="o1" placeholder="Option 1" required>
+      <input type="text" name="o2" placeholder="Option 2" required>
+      <input type="text" name="o3" placeholder="Option 3" required>
+      <input type="text" name="o4" placeholder="Option 4" required>
+      <select name="ans" required>
+        <option value="0">Correct Answer: Option 1</option>
+        <option value="1">Correct Answer: Option 2</option>
+        <option value="2">Correct Answer: Option 3</option>
+        <option value="3">Correct Answer: Option 4</option>
+      </select>
+      <button type="submit" class="btn btn-success btn-full">Add Question</button>
+    </form>
+  </div>
+
+  <!-- QUESTIONS LIST -->
+  <div class="admin-card">
+    <h3>📋 Questions List ({{ questions|length }})</h3>
+    {% for qq in questions %}
+    <div class="q-item">
+      <b>Q{{ loop.index }}: {{ qq.q }}</b>
+      <span>Correct: {{ qq.options[qq.ans] }}</span>
+      <a href="/admin/delete/{{ loop.index0 }}" class="btn-delete" onclick="return confirm('Delete this question?')">Delete</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- RESULTS -->
+  <div class="admin-card">
+    <h3>📊 Students Results</h3>
+    {% if results %}
+    <table class="result-table">
+      <tr><th>Name</th><th>Roll</th><th>Score</th><th>%</th></tr>
+      {% for r in results %}
+      <tr><td>{{ r.name }}</td><td>{{ r.roll }}</td><td>{{ r.score }}/{{ r.total }}</td><td>{{ r.percent }}%</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p>No results yet.</p>
+    {% endif %}
+  </div>
+
+  <a href="/logout" class="btn btn-secondary btn-full" style="text-decoration:none; display:block; text-align:center;">Logout</a>
+  {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Result</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="result-container">
+  <div class="result-icon">🎉</div>
+  <h1>Result</h1>
+  <h2 class="score">{{ score }} / {{ total }} Marks</h2>
+  <p class="percent">Percentage: {{ percent }}% - {{ name }}</p>
+
+  {% if percent >= 80 %}
+  <span class="badge badge-green">Excellent! 🌟</span>
+  {% elif percent >= 50 %}
+  <span class="badge badge-orange">Good! 👍</span>
+  {% else %}
+  <span class="badge badge-red">Keep Practicing! 📚</span>
+  {% endif %}
+
+  <h3 style="text-align:left; margin-top:25px;">Review:</h3>
+
+  {% for r in review %}
+  <div class="review-card {% if r.your == r.correct %}correct-border{% else %}wrong-border{% endif %}">
+    <b>Q{{ loop.index }}: {{ r.q }}</b><br><br>
+    Your Answer: 
+    {% if r.your == -1 %}
+      <b style="color:orange;">Not Answered</b>
+    {% else %}
+      <b>{{ r.options[r.your] }}</b>
+      {% if r.your == r.correct %} ✅ {% else %} ❌ {% endif %}
+    {% endif %}
+    <br>
+    Correct Answer: <b style="color:#2ed573;">{{ r.options[r.correct] }}</b>
+  </div>
+  {% endfor %}
+
+  <a href="/logout" class="btn btn-primary btn-full" style="text-decoration:none; display:block; text-align:center;">Take Quiz Again 🔄</a>
+</div>
+</body>
+</html>

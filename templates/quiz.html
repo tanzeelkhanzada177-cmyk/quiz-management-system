@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Quiz</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="quiz-container">
+  <div class="quiz-header">
+    <h2>Question {{ q_no }} / {{ total }}</h2>
+    <div class="timer" id="timer">⏰ Loading...</div>
+  </div>
+
+  <p class="student-name">Student: {{ name }}</p>
+
+  <h3 class="question">{{ q.q }}</h3>
+
+  <form method="POST" id="quizForm">
+    {% for opt in q.options %}
+    <label class="option {% if selected == loop.index0 %}selected-opt{% endif %}">
+      <input type="radio" name="option" value="{{ loop.index0 }}" {% if selected == loop.index0 %}checked{% endif %} required>
+      {{ opt }}
+    </label>
+    {% endfor %}
+
+    <div class="quiz-btns">
+      <button type="submit" name="action" value="prev" class="btn btn-secondary" formnovalidate>← Previous</button>
+      {% if q_no < total %}
+      <button type="submit" name="action" value="next" class="btn btn-primary">Next →</button>
+      {% else %}
+      <button type="submit" name="action" value="submit" class="btn btn-success">Submit Quiz ✅</button>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<script>
+// YAHAN SE TIME AAYEGA - Teacher ne jo set kiya hai wahi aayega
+let timeLeft = {{ time_left }};
+
+function updateTimer() {
+  let min = Math.floor(timeLeft / 60);
+  let sec = timeLeft % 60;
+  if (sec < 10) sec = "0" + sec;
+  document.getElementById("timer").innerText = "⏰ " + min + ":" + sec;
+
+  if (timeLeft <= 30) {
+    document.getElementById("timer").style.background = "#ff4757";
+  }
+
+  if (timeLeft <= 0) {
+    alert("Time Up! Quiz Auto Submit ho raha hai");
+    // Auto Submit
+    let form = document.getElementById("quizForm");
+    let input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "action";
+    input.value = "submit";
+    form.appendChild(input);
+    form.submit();
+  }
+  timeLeft--;
+}
+updateTimer();
+setInterval(updateTimer, 1000);
+</script>
+</body>
+</html>
